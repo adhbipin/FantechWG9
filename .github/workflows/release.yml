@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create release zip
+        run: |
+          cd "${{ github.workspace }}"
+          # Create a clean zip of the .app
+          zip -r "Kanata WG9.app.zip" "Kanata WG9.app" -x "*.DS_Store" -x "*/_CodeSignature/*"
+          # Generate checksum
+          shasum -a 256 "Kanata WG9.app.zip" > "Kanata WG9.app.zip.sha256"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          files: |
+            Kanata WG9.app.zip
+            Kanata WG9.app.zip.sha256
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
