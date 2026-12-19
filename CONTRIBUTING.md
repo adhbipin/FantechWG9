@@ -1,67 +1,27 @@
 # Contributing to Kanata WG9
 
-Thank you for wanting to contribute! This project exists because Fantech doesn't provide a macOS configuration tool for the WG9 mouse.
+## Report a problem or request a feature
 
-## How to Contribute
+[Search existing issues](https://github.com/adhbipin/FantechWG9/issues) or [open a new issue](https://github.com/adhbipin/FantechWG9/issues/new). For a bug, include your Mac chip, macOS version, Kanata WG9 version, the steps you tried, what you expected and what happened. For connection problems, include the firmware ID from **Receiver details** if available. Remove personal information from screenshots.
 
-### Bug Reports
-- Use the [issue tracker](https://github.com/YOUR_USERNAME/FantechWG9/issues)
-- Include: macOS version, mouse firmware version (if known), steps to reproduce
-- Screenshots help!
+Documentation, installer and packaging improvements are welcome. The repository contains a prebuilt app. It doesn’t include the Swift source or an Xcode project.
 
-### Feature Requests
-- Open an issue with the "enhancement" label
-- Describe the use case and expected behavior
+## Test the installer
 
-### Code Contributions
-> **Note:** Source code is not currently public. This is a pre-built binary distribution.
+Most users should follow the [Finder installation guide](README.md#install). From a complete checkout, `./install.sh` copies the included app to `/Applications` without downloading anything. It stops if a copy already exists. To test it in a temporary folder on a compatible Mac, run the following commands from the repository root.
 
-If you have reverse-engineered the WG9 protocol or have Swift/UI improvements, open an issue to discuss.
-
-## Development Setup (when source is available)
-
-```bash
-# Clone
-git clone https://github.com/YOUR_USERNAME/FantechWG9.git
-cd FantechWG9
-
-# Open in Xcode
-open Kanata\ WG9.xcodeproj
+```sh
+test_dir=$(mktemp -d)
+INSTALL_DIR="$test_dir" ./install.sh
+codesign --verify --deep --strict "$test_dir/Kanata WG9.app"
 ```
 
-Requirements:
-- macOS 14.0+
-- Xcode 15+
-- Swift 5.9+
+A second run with the same destination should refuse to overwrite the first copy.
 
-## Testing
+## Package a release
 
-1. Connect WG9 receiver
-2. Wake mouse
-3. Build & run in Xcode
-4. Test all settings: DPI, polling, buttons, RGB, LOD, etc.
-5. Verify settings persist after re-plugging receiver
-
-## Release Process
-
-1. Update version in `Info.plist` (`CFBundleShortVersionString`)
-2. Build Release configuration in Xcode
-3. Test the .app thoroughly
-4. Create git tag: `git tag v1.2.0 && git push origin v1.2.0`
-5. GitHub Actions creates the release automatically
-
-## Code Style
-
-- Swift: Follow [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/)
-- SwiftUI: Use modern APIs (iOS 17+/macOS 14+)
-- Commits: Conventional commits (`feat:`, `fix:`, `docs:`, etc.)
-
-## Community
-
-- Be respectful and inclusive
-- Help others in issues/discussions
-- Share your WG9 configs!
-
-## License
-
-By contributing, you agree your contributions will be licensed under the MIT License.
+1. Check the signed app’s version in `Contents/Info.plist`. Confirm the architecture with `file "Kanata WG9.app/Contents/MacOS/Kanata"` and the deployment target with `vtool -show-build "Kanata WG9.app/Contents/MacOS/Kanata"`. Update the compatibility notes, installer and changelog together.
+2. Run `./scripts/package.sh` on macOS. It verifies the signature before and after extraction, checks the executable and compares the extracted files with the original.
+3. Open a fresh copy from `build/Kanata-WG9.zip`. Check **Refresh** with one receiver connected, then check the performance controls, timing test and button map.
+4. Push the reviewed commit and a new version tag, for example `v1.2.0`. The [release workflow](.github/workflows/release.yml) publishes the ZIP and its SHA-256 checksum. Keep the asset names stable so the README download links work.
+5. Test both public links and verify the downloaded ZIP using the README instructions.

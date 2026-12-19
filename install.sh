@@ -1,76 +1,30 @@
 #!/bin/bash
-# Kanata WG9 - Quick Install Script for macOS
-# Usage: curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/FantechWG9/main/install.sh | bash
+# Optional offline install from a checkout. For the standalone ZIP, use Finder.
+set -euo pipefail
 
-set -e
+fail() { printf '%s\n' "$*" >&2; exit 1; }
 
-APP_NAME="Kanata WG9.app"
-REPO="YOUR_USERNAME/FantechWG9"
-INSTALL_DIR="/Applications"
-
-echo "🔧 Kanata WG9 - Fantech WG9 Configuration for macOS"
-echo "=================================================="
-echo ""
-
-# Check macOS version
-MACOS_VERSION=$(sw_vers -productVersion)
-MAJOR_VERSION=$(echo "$MACOS_VERSION" | cut -d. -f1)
-if [ "$MAJOR_VERSION" -lt 14 ]; then
-    echo "❌ Requires macOS 14.0 (Sonoma) or later. You have $MACOS_VERSION"
-    exit 1
-fi
-echo "✅ macOS $MACOS_VERSION detected"
-
-# Check if app already exists
-if [ -d "$INSTALL_DIR/$APP_NAME" ]; then
-    echo "⚠️  $APP_NAME already exists in $INSTALL_DIR"
-    read -p "   Overwrite? (y/N) " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        echo "Installation cancelled."
-        exit 0
-    fi
-    echo "🗑️  Removing old version..."
-    rm -rf "$INSTALL_DIR/$APP_NAME"
+[[ $(uname -s) == Darwin ]] || fail "Kanata WG9 requires macOS."
+[[ $(uname -m) == arm64 || $(sysctl -n hw.optional.arm64 2>/dev/null || true) == 1 ]] || fail "This build requires Apple silicon."
+version=$(sw_vers -productVersion)
+IFS=. read -r major minor patch <<< "$version"
+if (( major < 27 || (major == 27 && ${minor:-0} < 3) )); then
+    fail "This build targets macOS 27.3 or later. Your Mac runs $version."
 fi
 
-# Download latest release
-echo "📥 Downloading latest release..."
-DOWNLOAD_URL="https://github.com/$REPO/releases/latest/download/$APP_NAME.zip"
-TEMP_DIR=$(mktemp -d)
-cd "$TEMP_DIR"
-
-if ! curl -fsSL -o "$APP_NAME.zip" "$DOWNLOAD_URL"; then
-    echo "❌ Failed to download. Check if releases exist at: https://github.com/$REPO/releases"
-    echo "   You can also download manually from the releases page."
-    exit 1
+app="Kanata WG9.app"
+source_app="$(cd "$(dirname "$0")" && pwd)/$app"
+destination="${INSTALL_DIR:-/Applications}"
+[[ -x "$source_app/Contents/MacOS/Kanata" ]] || fail "Run install.sh from a complete copy of the repository."
+[[ -d "$destination" && -w "$destination" ]] || fail "Can't write to $destination. Use Finder to copy the app."
+if [[ -e "$destination/$app" || -L "$destination/$app" ]]; then
+    fail "$destination/$app already exists. Quit the app and use Finder to replace it."
 fi
 
-echo "📦 Extracting..."
-unzip -q "$APP_NAME.zip"
-
-# Remove quarantine attribute (prevents "damaged app" error)
-echo "🔓 Removing quarantine attribute..."
-xattr -cr "$APP_NAME"
-
-# Move to Applications
-echo "📂 Installing to $INSTALL_DIR..."
-mv "$APP_NAME" "$INSTALL_DIR/"
-
-# Cleanup
-cd /
-rm -rf "$TEMP_DIR"
-
-echo ""
-echo "✅ Installation complete!"
-echo ""
-echo "🚀 To launch:"
-echo "   open -a \"$APP_NAME\""
-echo ""
-echo "🔐 First launch: Right-click the app in Applications → Open"
-echo "   (Required because the app is not notarized)"
-echo ""
-echo "🛡️  Grant Input Monitoring permission when prompted:"
-echo "   System Settings → Privacy & Security → Input Monitoring"
-echo ""
-echo "🎮 Enjoy your configured WG9!"
+stage=$(mktemp -d "$destination/.kanata-wg9.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+ditto "$source_app" "$stage/$app"
+codesign --verify --deep --strict "$stage/$app"
+mv -n "$stage/$app" "$destination/"
+[[ ! -e "$stage/$app" ]] || fail "Could not install $app. Check $destination."
+printf 'Installed %s/%s. Open it in Finder and follow the first launch steps in README.md.\n' "$destination" "$app"

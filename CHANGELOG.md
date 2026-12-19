@@ -1,34 +1,19 @@
-# Changelog
+# Kanata WG9 releases
 
-All notable changes to this project will be documented in this format.
+## [v1.1.0](https://github.com/adhbipin/FantechWG9/releases/tag/v1.1.0)
 
-## [1.1.0] - 2024-12-19
+The first GitHub release packages Kanata WG9 1.1 (build 2) for Apple silicon.
 
-### Added
-- Motion Sync toggle support
-- Debounce time configuration
-- Improved error messages for connection issues
-- Better mouse detection reliability
+- Select one of four profiles, switch between saved DPI stages and choose 125, 250 or 500 Hz polling.
+- Refresh settings from the receiver, enable live sync and undo the last change when available.
+- Measure USB report intervals over six seconds and inspect saved button assignments.
 
-### Fixed
-- Debounce time not applying correctly
-- "Unexpected WG9 profile" error on wake
-- Receiver detection with multiple USB devices
+### Compatibility
 
-### Changed
-- Minimum macOS version: 14.0 (Sonoma)
-- Updated UI for better readability
+The executable targets macOS 27.3, even though the app’s Info.plist lists 14.0. The published requirement follows the executable. The app uses an ad hoc signature and has no Apple notarization.
 
-## [1.0.0] - 2024-12-01
+[Installation and first launch](https://github.com/adhbipin/FantechWG9#install)
 
-### Added
-- Initial release
-- DPI configuration (5 levels, 100-26000)
-- Polling rate selection (125/250/500/1000 Hz)
-- Button remapping (6 buttons)
-- LOD control (Low/High)
-- RGB lighting effects & customization
-- Angle snapping toggle
-- Profile save/load to onboard memory
-- Live motion test
-- Input monitoring permission handling
+## 1.0.0
+
+Initial release. The [original changelog](https://github.com/adhbipin/FantechWG9/blob/v1.1.0/CHANGELOG.md) records the early development history. For supported controls in the downloadable build, see [the current guide](README.md#connect-your-mouse).

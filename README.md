@@ -1,144 +1,64 @@
-# Kanata WG9 — Fantech WG9 Configuration for macOS
+<img align="right" width="88" src="Assets/kanata-wg9.png" alt="Kanata WG9 app icon">
 
-![macOS](https://img.shields.io/badge/macOS-14.0+-black?logo=apple)
-![Version](https://img.shields.io/badge/version-1.1-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+# Fantech Kanata WG9 for macOS
 
-A native macOS application to configure your **Fantech WG9 Wireless Gaming Mouse**. Since Fantech doesn't provide an official macOS utility, this app lets you customize DPI, polling rate, button mapping, and more — directly on your Mac.
+Change your **Fantech WG9** mouse’s DPI stage, polling rate and active profile right on your Mac. I built this unofficial app because I couldn’t find a macOS utility from Fantech for my WG9.
 
----
+**[Download Kanata WG9 for Mac (.zip)](https://github.com/adhbipin/FantechWG9/releases/latest/download/Kanata-WG9.zip)** · [Release notes](https://github.com/adhbipin/FantechWG9/releases/latest) · [Report a problem](https://github.com/adhbipin/FantechWG9/issues/new)
 
-## ✨ Features
+**You’ll need** an Apple silicon Mac (M-series) running macOS 27.3 or later, a Fantech Kanata Wireless WG9 mouse and its USB receiver. Check your chip and macOS version under **Apple menu → About This Mac**. This build won’t run on Intel Macs.
 
-- **DPI Configuration** — Set up to 5 DPI levels (100–26,000)
-- **Polling Rate** — 125 Hz, 250 Hz, 500 Hz, 1000 Hz
-- **Button Remapping** — Customize all 6 buttons
-- **LOD (Lift-Off Distance)** — Low / High
-- **RGB Lighting** — Effects, colors, speed, brightness
-- **Angle Snapping** — On / Off
-- **Motion Sync** — On / Off
-- **Debounce Time** — Adjustable
-- **Profile Management** — Save/load profiles to the mouse onboard memory
-- **Live Testing** — Built-in motion test to verify settings
+## Install
 
----
+1. [Download the ZIP](https://github.com/adhbipin/FantechWG9/releases/latest/download/Kanata-WG9.zip). In **Downloads**, double-click `Kanata-WG9.zip` if your browser hasn’t already unpacked it.
+2. Drag **Kanata WG9** into **Applications** and open it from there.
+3. If macOS can’t verify the developer, dismiss the alert. This build has an ad hoc signature and hasn’t been notarized by Apple. Only if you trust the download, go to **System Settings → Privacy & Security**, find **Kanata WG9**, click **Open Anyway** and confirm. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445) explains the warnings.
+4. If the app shows **Access needed**, click **Open Input Monitoring**. Enable **Kanata WG9** under **Privacy & Security → [Input Monitoring](https://support.apple.com/guide/mac-help/control-access-to-input-monitoring-on-mac-mchl4cedafb6/mac)**, then quit and reopen the app. It uses this permission to read WG9 settings and measure report timing.
 
-## 📥 Installation
+## Connect your mouse
 
-### Option 1: Download the App (Recommended)
+Plug in **one WG9 USB receiver**, click a mouse button to wake the mouse, then click **Refresh** in Kanata WG9. Look for **Connected** and **Settings loaded from the receiver**.
 
-1. Go to the [**Releases**](https://github.com/YOUR_USERNAME/FantechWG9/releases) page
-2. Download the latest `Kanata WG9.app.zip`
-3. Unzip and drag `Kanata WG9.app` to your **Applications** folder
-4. Right-click the app → **Open** (required on first launch due to unsigned binary)
-5. Grant **Input Monitoring** permission when prompted (System Settings → Privacy & Security → Input Monitoring)
+| Tab | What you can do |
+| --- | --- |
+| **Performance** | Switch between four profiles, select a saved DPI stage and choose 125, 250 or 500 Hz polling. |
+| **Timing test** | Click **Run 6-second test** and move the mouse in steady circles. The chart measures the time between USB reports. |
+| **Button map** | Check what each button and scroll direction does. Assignments are read-only in this version. |
 
-### Option 2: Build from Source
+**Changes apply immediately.** Use **Undo** when available to restore the previous setting. **Live sync** refreshes settings while the app is active.
 
-> **Note:** Source code is not yet published. The app is distributed as a pre-built binary.
+## Troubleshooting
 
----
+| What you see | What to try |
+| --- | --- |
+| **Offline** or **No reply** | Reconnect the receiver, wake the mouse and click **Refresh**. Disconnect any other WG9 receivers. |
+| **Unexpected WG9 profile** or disabled controls | Wake the mouse and refresh. If the controls stay locked, include the firmware ID from **Receiver details** in a [bug report](https://github.com/adhbipin/FantechWG9/issues/new). |
+| A dash or a `#` in the DPI list | A dash means an empty slot. A `#` means the app doesn’t recognize the DPI value. |
+| macOS reports damage or malware | Stop and don’t open the app. Check [Apple’s security guidance](https://support.apple.com/en-us/102445) and report the warning. |
 
-## 🚀 Quick Start
+<details>
+<summary>Verify the ZIP with SHA-256 (optional)</summary>
 
-1. **Connect** your WG9 USB receiver to your Mac
-2. **Wake the mouse** (click any button)
-3. **Launch** Kanata WG9
-4. Click **Refresh** to detect the mouse
-5. **Configure** your settings
-6. Click **Apply** to write to the mouse
+Download the [checksum](https://github.com/adhbipin/FantechWG9/releases/latest/download/Kanata-WG9.zip.sha256) alongside the ZIP. With both files in Downloads, run this in Terminal.
 
----
+```sh
+cd ~/Downloads
+shasum -a 256 -c Kanata-WG9.zip.sha256
+```
 
-## 🖼️ Screenshots
+Expect `Kanata-WG9.zip: OK`. If the check fails, discard the ZIP.
 
-| Main Window | Settings |
-|-------------|----------|
-| ![Main](Assets/main.png) | ![Settings](Assets/settings.png) |
+</details>
 
-*(Add screenshots to `Assets/` folder)*
+<details>
+<summary>Update or uninstall</summary>
 
----
+To update, quit Kanata WG9 and replace the app in **Applications** with the latest download. To uninstall, quit the app and move it to the Trash. You can also turn off its Input Monitoring permission in System Settings.
 
-## ⌨️ Supported Devices
+</details>
 
-- **Fantech WG9** (Wireless Gaming Mouse)
-- Works with the **WG9 USB receiver** (2.4 GHz mode)
+## About this project
 
----
+This repository distributes a prebuilt Mac app. The Swift source and Xcode project aren’t included. Kanata WG9 is an independent project and has no affiliation with or endorsement from Fantech.
 
-## 🔧 Permissions Required
-
-| Permission | Why |
-|------------|-----|
-| **Input Monitoring** | Read mouse reports & measure timing during tests |
-| **USB Access** | Communicate with the WG9 receiver |
-
-Grant these in **System Settings → Privacy & Security**.
-
----
-
-## 🐛 Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| "App is damaged / can't be opened" | Right-click → **Open**, or run: `xattr -cr "/Applications/Kanata WG9.app"` |
-| Mouse not detected | Ensure receiver is plugged in, mouse is awake, only one receiver connected |
-| Settings not applying | Click **Refresh** after waking mouse, then **Apply** again |
-| "Unexpected WG9 profile" | Wake mouse, click Refresh, re-select your setting |
-
----
-
-## 📦 Release Notes
-
-### v1.1 (Current)
-- Improved mouse detection reliability
-- Added motion sync toggle
-- Fixed debounce time handling
-- Better error messages
-
-### v1.0
-- Initial release
-- Full WG9 configuration support
-
----
-
-## 🤝 Contributing
-
-This project was created because Fantech doesn't offer a macOS configuration tool. Contributions welcome!
-
-- **Bug reports** → [Issues](https://github.com/YOUR_USERNAME/FantechWG9/issues)
-- **Feature requests** → [Issues](https://github.com/YOUR_USERNAME/FantechWG9/issues)
-- **Pull requests** → Fork, branch, PR
-
----
-
-## 📄 License
-
-MIT License — feel free to use, modify, and distribute.
-
----
-
-## ⚠️ Disclaimer
-
-**This is an unofficial, community-made tool.** Not affiliated with or endorsed by Fantech. Use at your own risk. The app communicates directly with the mouse hardware via HID — incorrect settings *could* require a mouse reset.
-
----
-
-## 🙏 Acknowledgments
-
-- Built with **Swift** & **SwiftUI**
-- Inspired by the [Kanata](https://github.com/jtroo/kanata) keyboard remapper
-- Fantech WG9 protocol reverse-engineered by the community
-
----
-
-## 🔗 Links
-
-- [Download Latest Release](https://github.com/YOUR_USERNAME/FantechWG9/releases/latest)
-- [Report a Bug](https://github.com/YOUR_USERNAME/FantechWG9/issues/new/choose)
-- [Fantech Official Site](https://www.fantechworld.com/)
-
----
-
-<p align="center">Made with ❤️ for Mac gamers who love their WG9</p>
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -1,4 +1,4 @@
-name: Release
+name: Release Kanata WG9
 
 on:
   push:
@@ -9,29 +9,21 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  release:
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Create release zip
-        run: |
-          cd "${{ github.workspace }}"
-          # Create a clean zip of the .app
-          zip -r "Kanata WG9.app.zip" "Kanata WG9.app" -x "*.DS_Store" -x "*/_CodeSignature/*"
-          # Generate checksum
-          shasum -a 256 "Kanata WG9.app.zip" > "Kanata WG9.app.zip.sha256"
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@v4
         with:
-          name: Release ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-          files: |
-            Kanata WG9.app.zip
-            Kanata WG9.app.zip.sha256
-          generate_release_notes: true
+          persist-credentials: false
+
+      - name: Package and verify the app
+        run: ./scripts/package.sh
+
+      - name: Publish ZIP and checksum
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            build/Kanata-WG9.zip build/Kanata-WG9.zip.sha256 \
+            --verify-tag --title "Kanata WG9 for macOS $GITHUB_REF_NAME" \
+            --notes "Download **Kanata-WG9.zip**, open it and drag **Kanata WG9** to Applications. [Requirements and first launch](https://github.com/$GITHUB_REPOSITORY#install) · [Changelog](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)"
